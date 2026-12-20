@@ -38,6 +38,7 @@ This fork includes the following improvements over the original:
 - **New Tab Button**: Added '+' button at the end of tab bar for quick new file creation (equivalent to Ctrl+N)
 - **Tab Bar Horizontal Scrolling**: Fixed `<` and `>` buttons to scroll the tab bar horizontally when tabs overflow in windowed mode (v0.20.1)
 - **Find/Replace Dialog Sizing**: Prevented long search/replace history from stretching the Find/Replace dialog past screen bounds and clamped oversized saved geometry (v0.20.1)
+- **Built-in File Compare**: Side-by-side diff comparison with `Ctrl+Alt+C` (compare), `Ctrl+Alt+X` (clear), `Alt+PgUp`/`Alt+PgDown` (previous/next diff), auto-split for single-pane tabs, synchronized scrolling, placeholder alignment, and whitespace/case-insensitive matching by default
 
 ### Stability & Safety
 - **Large File Warning**: Added protection with configurable threshold (default: 100MB)

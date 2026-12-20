@@ -42,6 +42,7 @@ class QuickFindWidget;
 class ZoomEventWatcher;
 class Converter;
 class DefaultDirectoryManager;
+class CompareManager;
 
 class MainWindow : public QMainWindow
 {
@@ -54,6 +55,7 @@ public:
     bool isAnyUnsaved() const;
 
     void setupLanguageMenu();
+    void setupCompareMenu();
     ScintillaNext *currentEditor() const;
     int editorCount() const;
     QVector<ScintillaNext *> editors() const;
@@ -171,6 +173,7 @@ private:
 
     MacroManager macroManager;
     DefaultDirectoryManager *defaultDirectoryManager;
+    CompareManager *compareManager = Q_NULLPTR;
 
     ZoomEventWatcher *zoomEventWatcher;
     int zoomLevel = 0;

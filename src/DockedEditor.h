@@ -43,6 +43,7 @@ public:
     QVector<ScintillaNext *> editors() const;
 
     void switchToEditor(const ScintillaNext *editor);
+    bool ensureSplitForCompare(ScintillaNext *&leftEditor, ScintillaNext *&rightEditor);
 
     int count() const;
 

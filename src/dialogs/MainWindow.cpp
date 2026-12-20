@@ -19,6 +19,7 @@
 
 #include "MainWindow.h"
 #include "BookMarkDecorator.h"
+#include "CompareManager.h"
 #include "DefaultDirectoryManager.h"
 #include "MarkerAppDecorator.h"
 #include "URLFinder.h"
@@ -114,6 +115,8 @@ MainWindow::MainWindow(NotepadNextApplication *app) :
     connect(dockedEditor, &DockedEditor::editorActivated, this, &MainWindow::activateEditor);
     connect(dockedEditor, &DockedEditor::contextMenuRequestedForEditor, this, &MainWindow::tabBarRightClicked);
     connect(dockedEditor, &DockedEditor::titleBarDoubleClicked, this, &MainWindow::newFile);
+
+    setupCompareMenu();
 
     // Set up the menus
     connect(ui->actionNew, &QAction::triggered, this, &MainWindow::newFile);
@@ -2310,4 +2313,77 @@ void MainWindow::languageMenuTriggered()
     QVariant v = act->data();
 
     setLanguage(editor, v.toString());
+}
+
+void MainWindow::setupCompareMenu()
+{
+    compareManager = new CompareManager(this);
+
+    QMenu *menuCompare = new QMenu(tr("&Compare"), this);
+    ui->menuBar->insertMenu(ui->menuHelp->menuAction(), menuCompare);
+
+    QAction *actionCompare = menuCompare->addAction(tr("&Compare"));
+    actionCompare->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+C")));
+
+    QAction *actionClearCompare = menuCompare->addAction(tr("Clear &Active Compare"));
+    actionClearCompare->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+X")));
+    actionClearCompare->setEnabled(false);
+
+    menuCompare->addSeparator();
+
+    QAction *actionPrevDiff = menuCompare->addAction(tr("&Previous Difference"));
+    actionPrevDiff->setShortcut(QKeySequence(QStringLiteral("Alt+PgUp")));
+    actionPrevDiff->setEnabled(false);
+
+    QAction *actionNextDiff = menuCompare->addAction(tr("&Next Difference"));
+    actionNextDiff->setShortcut(QKeySequence(QStringLiteral("Alt+PgDown")));
+    actionNextDiff->setEnabled(false);
+
+    menuCompare->addSeparator();
+
+    QAction *actionIgnoreWhitespace = menuCompare->addAction(tr("Ignore &Whitespace (Spaces && Tabs)"));
+    actionIgnoreWhitespace->setCheckable(true);
+    actionIgnoreWhitespace->setChecked(true);
+
+    QAction *actionIgnoreCase = menuCompare->addAction(tr("Ignore &Case"));
+    actionIgnoreCase->setCheckable(true);
+    actionIgnoreCase->setChecked(true);
+
+    connect(actionCompare, &QAction::triggered, this, [=]() {
+        ScintillaNext *left = Q_NULLPTR;
+        ScintillaNext *right = Q_NULLPTR;
+        if (!dockedEditor->ensureSplitForCompare(left, right)) {
+            statusBar()->showMessage(tr("Open at least two files to compare."), 3000);
+            return;
+        }
+
+        CompareOptions options;
+        options.ignoreWhitespace = actionIgnoreWhitespace->isChecked();
+        options.ignoreCase = actionIgnoreCase->isChecked();
+        compareManager->compare(left, right, options);
+    });
+
+    connect(actionClearCompare, &QAction::triggered, compareManager, &CompareManager::clearCompare);
+    connect(actionPrevDiff, &QAction::triggered, this, [=]() {
+        compareManager->previousDifference(currentEditor());
+    });
+    connect(actionNextDiff, &QAction::triggered, this, [=]() {
+        compareManager->nextDifference(currentEditor());
+    });
+
+    connect(compareManager, &CompareManager::compareStateChanged, this, [=](bool active, int diffCount) {
+        actionClearCompare->setEnabled(active);
+        actionPrevDiff->setEnabled(active && diffCount > 0);
+        actionNextDiff->setEnabled(active && diffCount > 0);
+
+        if (active) {
+            if (diffCount == 0) {
+                statusBar()->showMessage(tr("Files match (no differences found)."), 4000);
+            } else {
+                statusBar()->showMessage(tr("Compare active: %1 difference block(s).").arg(diffCount), 4000);
+            }
+        } else {
+            statusBar()->showMessage(tr("Compare cleared."), 2000);
+        }
+    });
 }

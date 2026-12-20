@@ -100,6 +100,10 @@ qt_add_executable(NotepadNext
 	TranslationManager.cpp
 	UndoAction.cpp
 	ZoomEventWatcher.cpp
+	compare/CompareManager.cpp
+	compare/CompareManager.h
+	compare/DiffEngine.cpp
+	compare/DiffEngine.h
 	decorators/ApplicationDecorator.cpp
 	decorators/ApplicationDecorator.h
 	decorators/AutoCompletion.cpp
@@ -203,6 +207,7 @@ qt_add_translations(NotepadNext
 
 target_include_directories(NotepadNext
     PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/compare
         ${CMAKE_CURRENT_SOURCE_DIR}/decorators
         ${CMAKE_CURRENT_SOURCE_DIR}/dialogs
         ${CMAKE_CURRENT_SOURCE_DIR}/docks

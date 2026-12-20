@@ -139,6 +139,59 @@ void DockedEditor::switchToEditor(const ScintillaNext *editor)
     }
 }
 
+bool DockedEditor::ensureSplitForCompare(ScintillaNext *&leftEditor, ScintillaNext *&rightEditor)
+{
+    leftEditor = Q_NULLPTR;
+    rightEditor = Q_NULLPTR;
+
+    QVector<ads::CDockAreaWidget *> activeAreas;
+    for (ads::CDockAreaWidget *area : dockManager->openedDockAreas()) {
+        if (area && area->dockWidgetsCount() > 0) {
+            activeAreas.append(area);
+        }
+    }
+
+    if (activeAreas.size() >= 2) {
+        ads::CDockWidget *leftDock = activeAreas[0]->currentDockWidget();
+        ads::CDockWidget *rightDock = activeAreas[1]->currentDockWidget();
+        if (leftDock && rightDock) {
+            leftEditor = qobject_cast<ScintillaNext *>(leftDock->widget());
+            rightEditor = qobject_cast<ScintillaNext *>(rightDock->widget());
+            return leftEditor && rightEditor && leftEditor != rightEditor;
+        }
+        return false;
+    }
+
+    if (activeAreas.size() == 1) {
+        ads::CDockAreaWidget *area = activeAreas[0];
+        if (area->dockWidgetsCount() < 2) {
+            return false;
+        }
+
+        const int currentIdx = area->currentIndex();
+        if (currentIdx < 0) {
+            return false;
+        }
+
+        const int otherIdx = (currentIdx + 1 < area->dockWidgetsCount()) ? (currentIdx + 1) : (currentIdx - 1);
+        ads::CDockWidget *currentDock = area->dockWidget(currentIdx);
+        ads::CDockWidget *otherDock = area->dockWidget(otherIdx);
+        if (!currentDock || !otherDock || currentDock == otherDock) {
+            return false;
+        }
+
+        dockManager->addDockWidget(ads::RightDockWidgetArea, otherDock, area);
+        currentDock->raise();
+        otherDock->raise();
+
+        leftEditor = qobject_cast<ScintillaNext *>(currentDock->widget());
+        rightEditor = qobject_cast<ScintillaNext *>(otherDock->widget());
+        return leftEditor && rightEditor && leftEditor != rightEditor;
+    }
+
+    return false;
+}
+
 void DockedEditor::dockWidgetCloseRequested()
 {
     ads::CDockWidget *dockWidget = qobject_cast<ads::CDockWidget *>(sender());
