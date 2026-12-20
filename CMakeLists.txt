@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(NotepadNext
-    VERSION 0.20.1
+    VERSION 0.20.2
     DESCRIPTION "Cross-platform text editor"
     LANGUAGES CXX
 )
