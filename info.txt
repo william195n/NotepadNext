@@ -21,6 +21,8 @@ add features:
 17. fix: fix tab scroll button logic and position (< > buttons now work correctly and positioned at right side before close button)
 18. feat: reposition new tab button to follow tabs closely (+ button now placed right after tab bar instead of far right)
 19. feat: auto-detect UTF-8 without BOM encoding to prevent CJK character garbling (fix GBK decoding issue)
+20. fix: scroll tab bar horizontally via < > buttons when tabs overflow in windowed mode (v0.20.1)
+21. fix: prevent Find/Replace dialog from expanding beyond screen width on long search history and clamp oversized saved geometry (v0.20.1)
 
 -----------------------------------------------------------------
 git add src/dialogs/MainWindow.cpp

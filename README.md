@@ -36,6 +36,8 @@ This fork includes the following improvements over the original:
 - **Session Restoration**: Enabled session restoration and snapshots by default
 - **Wider Scrollbars**: Increased scrollbar width/height from 12px to 18px for better usability
 - **New Tab Button**: Added '+' button at the end of tab bar for quick new file creation (equivalent to Ctrl+N)
+- **Tab Bar Horizontal Scrolling**: Fixed `<` and `>` buttons to scroll the tab bar horizontally when tabs overflow in windowed mode (v0.20.1)
+- **Find/Replace Dialog Sizing**: Prevented long search/replace history from stretching the Find/Replace dialog past screen bounds and clamped oversized saved geometry (v0.20.1)
 
 ### Stability & Safety
 - **Large File Warning**: Added protection with configurable threshold (default: 100MB)
