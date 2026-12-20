@@ -24,6 +24,7 @@ add features:
 20. fix: scroll tab bar horizontally via < > buttons when tabs overflow in windowed mode (v0.20.1)
 21. fix: prevent Find/Replace dialog from expanding beyond screen width on long search history and clamp oversized saved geometry (v0.20.1)
 22. feat: add built-in side-by-side file compare (Ctrl+Alt+C compare, Ctrl+Alt+X clear, Alt+PgUp/PgDown prev/next diff, ignore whitespace/tab/case by default) (v0.20.2)
+23. ci: include app version (vX.Y.Z) in GitHub Actions build artifact names (v0.20.2)
 
 -----------------------------------------------------------------
 git add src/dialogs/MainWindow.cpp

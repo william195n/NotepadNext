@@ -102,6 +102,12 @@ jobs:
         shell: bash
         run: echo "DISTRIBUTION=dmg" >> "$GITHUB_ENV"
 
+      - name: Extract App Version
+        shell: bash
+        run: |
+          APP_VERSION=$(awk '/^[[:space:]]*VERSION[[:space:]]+[0-9]/ {print $2; exit}' CMakeLists.txt)
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
+
       - name: Configure
         shell: bash
         run: |
@@ -132,28 +138,28 @@ jobs:
         uses: actions/upload-artifact@v4
         if: matrix.platform == 'windows'
         with:
-          name: NotepadNext-Windows-Qt${{ matrix.qt_version }}-Zip
+          name: NotepadNext-v${{ env.APP_VERSION }}-Windows-Qt${{ matrix.qt_version }}-Zip
           path: ${{ github.workspace }}/build/package/
 
       - name: Upload Windows Installer
         uses: actions/upload-artifact@v4
         if: matrix.platform == 'windows'
         with:
-          name: NotepadNext-Windows-Qt${{ matrix.qt_version }}-Installer
+          name: NotepadNext-v${{ env.APP_VERSION }}-Windows-Qt${{ matrix.qt_version }}-Installer
           path: ${{ github.workspace }}/installer/NotepadNext*.exe
 
       - name: Upload MacOS dmg
         uses: actions/upload-artifact@v4
         if: matrix.platform == 'mac'
         with:
-          name: NotepadNext-macOS-${{ matrix.arch }}-Qt${{ matrix.qt_version }}
+          name: NotepadNext-v${{ env.APP_VERSION }}-macOS-${{ matrix.arch }}-Qt${{ matrix.qt_version }}
           path: ${{ github.workspace }}/build/NotepadNext*.dmg
 
       - name: Upload Linux AppImage
         uses: actions/upload-artifact@v4
         if: matrix.platform == 'linux'
         with:
-          name: NotepadNext-Linux-Qt${{ matrix.qt_version }}-AppImage
+          name: NotepadNext-v${{ env.APP_VERSION }}-Linux-Qt${{ matrix.qt_version }}-AppImage
           path: ${{ github.workspace }}/build/NotepadNext*.AppImage
 
   github:
