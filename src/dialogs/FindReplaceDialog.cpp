@@ -24,6 +24,7 @@
 #include <QStatusBar>
 #include <QLineEdit>
 #include <QKeyEvent>
+#include <QScreen>
 
 #include "ScintillaNext.h"
 #include "MainWindow.h"
@@ -506,6 +507,12 @@ void FindReplaceDialog::loadSettings()
     settings.beginGroup("FindReplaceDialog");
 
     restoreGeometry(settings.value("geometry").toByteArray());
+    if (const QScreen *s = screen()) {
+        const QRect available = s->availableGeometry();
+        if (width() > available.width() || height() > available.height()) {
+            adjustSize();
+        }
+    }
 
     ui->comboFind->addItems(settings.value("RecentSearchList").toStringList());
     ui->comboReplace->addItems(settings.value("RecentReplaceList").toStringList());

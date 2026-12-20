@@ -108,29 +108,32 @@ DockedEditorTitleBar::DockedEditorTitleBar(ads::CDockAreaWidget* parent)
     );
 
     // Connect scroll buttons to tab bar scrolling functionality
-    // When clicked, shift the visible tab window left/right
-    // Similar to scrolling through columns in a wide database view
-    connect(scrollLeftButton, &QPushButton::clicked, this, [this, parent]() {
+    // Scroll the tab bar horizontally when tabs overflow, or step active tab when all fit
+    auto scrollOrSwitchTab = [parent](int direction) {
         ads::CDockAreaTabBar* tabBar = parent->titleBar()->tabBar();
-        if (tabBar) {
-            // Scroll left by finding the first visible tab and moving to previous
-            int currentIndex = tabBar->currentIndex();
-            if (currentIndex > 0) {
-                tabBar->setCurrentIndex(currentIndex - 1);
-            }
+        if (!tabBar) {
+            return;
         }
+
+        QScrollBar* hBar = tabBar->horizontalScrollBar();
+        if (hBar && hBar->maximum() > 0) {
+            const int step = qMax(100, tabBar->viewport()->width() / 4);
+            hBar->setValue(hBar->value() + direction * step);
+            return;
+        }
+
+        const int nextIndex = tabBar->currentIndex() + direction;
+        if (nextIndex >= 0 && nextIndex < tabBar->count()) {
+            tabBar->setCurrentIndex(nextIndex);
+        }
+    };
+
+    connect(scrollLeftButton, &QPushButton::clicked, this, [scrollOrSwitchTab]() {
+        scrollOrSwitchTab(-1);
     });
 
-    connect(scrollRightButton, &QPushButton::clicked, this, [this, parent]() {
-        ads::CDockAreaTabBar* tabBar = parent->titleBar()->tabBar();
-        if (tabBar) {
-            // Scroll right by moving to next tab
-            int currentIndex = tabBar->currentIndex();
-            int maxIndex = tabBar->count() - 1;
-            if (currentIndex < maxIndex) {
-                tabBar->setCurrentIndex(currentIndex + 1);
-            }
-        }
+    connect(scrollRightButton, &QPushButton::clicked, this, [scrollOrSwitchTab]() {
+        scrollOrSwitchTab(1);
     });
 
     // Insert the buttons into the title bar's layout
