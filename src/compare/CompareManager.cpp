@@ -177,7 +177,7 @@ void CompareManager::cleanupEditorVisuals(ScintillaNext *editor)
     editor->setMarginWidthN(COMPARE_MARGIN, 0);
     editor->annotationClearAll();
     editor->annotationSetVisible(static_cast<sptr_t>(Scintilla::AnnotationVisible::Hidden));
-    editor->setViewportMargins(0, 0, 0, 0);
+    editor->setTopViewportMargin(0);
 }
 
 void CompareManager::applyDiffVisuals(const DiffResult &result)
@@ -263,8 +263,8 @@ void CompareManager::updateTopMargins()
     const int leftVisibleTopLines = (leftScroll == 0) ? qMax(0, leftTopPlaceholders - rightScroll) : 0;
     const int rightVisibleTopLines = (rightScroll == 0) ? qMax(0, rightTopPlaceholders - leftScroll) : 0;
 
-    leftEditor->setViewportMargins(0, leftVisibleTopLines * leftLineHeight, 0, 0);
-    rightEditor->setViewportMargins(0, rightVisibleTopLines * rightLineHeight, 0, 0);
+    leftEditor->setTopViewportMargin(leftVisibleTopLines * leftLineHeight);
+    rightEditor->setTopViewportMargin(rightVisibleTopLines * rightLineHeight);
 }
 
 void CompareManager::connectSyncSignals()
