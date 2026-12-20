@@ -21,6 +21,7 @@
 #define DOCKEDEDITOR_H
 
 #include <QObject>
+#include <QPointer>
 
 #include "DockManager.h"
 #include "ScintillaNext.h"
@@ -33,6 +34,8 @@ private:
     ads::CDockManager* dockManager = Q_NULLPTR;
     ads::CDockAreaWidget* latestDockArea = Q_NULLPTR;
     ScintillaNext *currentEditor = Q_NULLPTR;
+    QPointer<ads::CDockWidget> autoSplitDockWidget;
+    QPointer<ads::CDockAreaWidget> autoSplitSourceArea;
 
 public:
     explicit DockedEditor(QWidget *parent);
@@ -44,6 +47,7 @@ public:
 
     void switchToEditor(const ScintillaNext *editor);
     bool ensureSplitForCompare(ScintillaNext *&leftEditor, ScintillaNext *&rightEditor);
+    void restoreAutoSplit();
 
     int count() const;
 

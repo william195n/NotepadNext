@@ -2383,6 +2383,7 @@ void MainWindow::setupCompareMenu()
                 statusBar()->showMessage(tr("Compare active: %1 difference block(s).").arg(diffCount), 4000);
             }
         } else {
+            dockedEditor->restoreAutoSplit();
             statusBar()->showMessage(tr("Compare cleared."), 2000);
         }
     });
