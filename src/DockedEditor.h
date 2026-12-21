@@ -36,6 +36,7 @@ private:
     ScintillaNext *currentEditor = Q_NULLPTR;
     QPointer<ads::CDockWidget> autoSplitDockWidget;
     QPointer<ads::CDockAreaWidget> autoSplitSourceArea;
+    QByteArray autoSplitSavedState;
 
 public:
     explicit DockedEditor(QWidget *parent);

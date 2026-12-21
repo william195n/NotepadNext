@@ -154,6 +154,7 @@ bool DockedEditor::ensureSplitForCompare(ScintillaNext *&leftEditor, ScintillaNe
     if (activeAreas.size() >= 2) {
         autoSplitDockWidget = nullptr;
         autoSplitSourceArea = nullptr;
+        autoSplitSavedState.clear();
 
         ads::CDockWidget *leftDock = activeAreas[0]->currentDockWidget();
         ads::CDockWidget *rightDock = activeAreas[1]->currentDockWidget();
@@ -193,6 +194,7 @@ bool DockedEditor::ensureSplitForCompare(ScintillaNext *&leftEditor, ScintillaNe
 
         autoSplitSourceArea = area;
         autoSplitDockWidget = rightDock;
+        autoSplitSavedState = dockManager->saveState();
 
         dockManager->addDockWidget(ads::RightDockWidgetArea, rightDock, area);
         leftDock->raise();
@@ -211,16 +213,20 @@ void DockedEditor::restoreAutoSplit()
     if (!autoSplitDockWidget || !autoSplitSourceArea) {
         autoSplitDockWidget = nullptr;
         autoSplitSourceArea = nullptr;
+        autoSplitSavedState.clear();
         return;
     }
 
-    if (autoSplitDockWidget->dockAreaWidget() != autoSplitSourceArea) {
+    if (!autoSplitSavedState.isEmpty()) {
+        dockManager->restoreState(autoSplitSavedState);
+    } else if (autoSplitDockWidget->dockAreaWidget() != autoSplitSourceArea) {
         dockManager->addDockWidget(ads::CenterDockWidgetArea, autoSplitDockWidget, autoSplitSourceArea);
         autoSplitDockWidget->raise();
     }
 
     autoSplitDockWidget = nullptr;
     autoSplitSourceArea = nullptr;
+    autoSplitSavedState.clear();
 }
 
 void DockedEditor::dockWidgetCloseRequested()
