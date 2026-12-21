@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
     NotepadNextApplication app(argc, argv);
 
 #ifdef Q_OS_WIN
-    QFont uiFont(QStringLiteral("Segoe UI"), 11);
+    QFont uiFont(QStringLiteral("Segoe UI"), 12);
     app.setFont(uiFont);
     QApplication::setFont(uiFont, "QMenuBar");
     QApplication::setFont(uiFont, "QMenu");
