@@ -35,6 +35,8 @@
 #include <QWindow>
 #include <QPushButton>
 #include <QTimer>
+#include <functional>
+#include <QTimer>
 #include <QInputDialog>
 #include <QPrintPreviewDialog>
 #include <QPrinter>
@@ -117,6 +119,36 @@ MainWindow::MainWindow(NotepadNextApplication *app) :
     connect(dockedEditor, &DockedEditor::titleBarDoubleClicked, this, &MainWindow::newFile);
 
     setupCompareMenu();
+
+    QAction *heartsAction = ui->menuBar->addAction(QStringLiteral("        "));
+    heartsAction->setEnabled(false);
+
+    QLabel *heartsLabel = new QLabel(QStringLiteral("♥ ♥ ♥"), ui->menuBar);
+    heartsLabel->setStyleSheet(QStringLiteral("color: #e53935; font-family: \"Segoe UI Symbol\", \"Segoe UI\"; font-size: 12pt; background: transparent;"));
+    heartsLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
+
+    auto positionHearts = [this, heartsAction, heartsLabel]() {
+        const QRect r = ui->menuBar->actionGeometry(heartsAction);
+        if (r.isValid()) {
+            heartsLabel->setGeometry(r);
+            heartsLabel->setAlignment(Qt::AlignCenter);
+            heartsLabel->show();
+        }
+    };
+
+    connect(ui->menuBar, &QObject::destroyed, heartsLabel, &QObject::deleteLater);
+    QTimer::singleShot(0, this, positionHearts);
+    struct HeartsPositionFilter : public QObject {
+        std::function<void()> fn;
+        HeartsPositionFilter(QObject *parent, std::function<void()> f) : QObject(parent), fn(std::move(f)) {}
+        bool eventFilter(QObject *obj, QEvent *ev) override {
+            if (ev->type() == QEvent::Resize || ev->type() == QEvent::Show || ev->type() == QEvent::LayoutRequest) {
+                fn();
+            }
+            return QObject::eventFilter(obj, ev);
+        }
+    };
+    ui->menuBar->installEventFilter(new HeartsPositionFilter(ui->menuBar, positionHearts));
 
     // Set up the menus
     connect(ui->actionNew, &QAction::triggered, this, &MainWindow::newFile);

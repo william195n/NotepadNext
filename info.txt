@@ -29,6 +29,7 @@ add features:
 25. style: set default editor font to Courier New 12 (matching user's Notepad++)
 26. style: enable Windows GDI + ClearType font engine (windows:fontengine=gdi), windowsvista style for Segoe UI 12pt menu/UI font, and SimSun CJK fallback for Courier New to match Notepad++
 27. feat: add built-in deep black Dark Mode theme toggle (View -> Dark Mode) covering UI, editor, tabs, and Compare diff colors
+28. style: add three red hearts (♥♥♥) next to Help in the menu bar
 
 -----------------------------------------------------------------
 git add src/dialogs/MainWindow.cpp
