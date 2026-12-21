@@ -44,6 +44,12 @@ int main(int argc, char *argv[])
     // Default settings format
     QSettings::setDefaultFormat(QSettings::IniFormat);
 
+#ifdef Q_OS_WIN
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) {
+        qputenv("QT_QPA_PLATFORM", "windows:fontengine=gdi");
+    }
+#endif
+
     NotepadNextApplication app(argc, argv);
 
 #ifdef Q_OS_WIN

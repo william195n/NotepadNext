@@ -26,8 +26,8 @@ add features:
 22. feat: add built-in side-by-side file compare (Ctrl+Alt+C compare, Ctrl+Alt+X clear, Alt+PgUp/PgDown prev/next diff, ignore whitespace/tab/case by default) (v0.20.2)
 23. ci: include app version (vX.Y.Z) in GitHub Actions build artifact names (v0.20.2)
 24. style: increase scrollbar width/height from 12px to 18px for better usability
-25. style: set default editor font size to 12 (matching user's Notepad++: Courier New 12)
-26. style: set default Windows UI/menu font to Segoe UI 10pt to match Notepad++
+25. style: set default editor font to Courier New 12 (matching user's Notepad++)
+26. style: enable Windows GDI + ClearType font engine (windows:fontengine=gdi) and Segoe UI 10pt UI font to match Notepad++
 
 -----------------------------------------------------------------
 git add src/dialogs/MainWindow.cpp
