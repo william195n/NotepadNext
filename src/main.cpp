@@ -46,11 +46,8 @@ int main(int argc, char *argv[])
     NotepadNextApplication app(argc, argv);
 
 #ifdef Q_OS_WIN
-    QFont uiFont = app.font();
-    if (uiFont.pointSize() > 0 && uiFont.pointSize() < 10) {
-        uiFont.setPointSize(10);
-        app.setFont(uiFont);
-    }
+    QFont uiFont(QStringLiteral("Segoe UI"), 10);
+    app.setFont(uiFont);
 #endif
 
     // Log some debug info

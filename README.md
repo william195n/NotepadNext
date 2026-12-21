@@ -35,8 +35,8 @@ This fork includes the following improvements over the original:
 - **Text Case Conversion**: Added UPPERCASE and lowercase options to right-click context menu
 - **Session Restoration**: Enabled session restoration and snapshots by default
 - **Wider Scrollbars**: Increased scrollbar width/height from 12px to 18px for better usability
-- **Notepad++ Default Font**: Set default editor font to `Courier New` size `10` (matching Notepad++ default)
-- **Readable Windows UI Font**: Increased default Windows UI/menu font size to `10pt` to match Notepad++
+- **Notepad++ Default Font**: Set default editor font to `Courier New` size `12` (matching user's Notepad++ config)
+- **Readable Windows UI Font**: Set default Windows UI/menu font to `Segoe UI` size `10pt` to match Notepad++
 - **New Tab Button**: Added '+' button at the end of tab bar for quick new file creation (equivalent to Ctrl+N)
 - **Tab Bar Horizontal Scrolling**: Fixed `<` and `>` buttons to scroll the tab bar horizontally when tabs overflow in windowed mode (v0.20.1)
 - **Find/Replace Dialog Sizing**: Prevented long search/replace history from stretching the Find/Replace dialog past screen bounds and clamped oversized saved geometry (v0.20.1)
