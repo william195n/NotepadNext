@@ -27,7 +27,8 @@ add features:
 23. ci: include app version (vX.Y.Z) in GitHub Actions build artifact names (v0.20.2)
 24. style: increase scrollbar width/height from 12px to 18px for better usability
 25. style: set default editor font to Courier New 12 (matching user's Notepad++)
-26. style: enable Windows GDI + ClearType font engine (windows:fontengine=gdi), Segoe UI 12pt UI / 13pt menu font, and SimSun CJK fallback for Courier New to match Notepad++
+26. style: enable Windows GDI + ClearType font engine (windows:fontengine=gdi), windowsvista style for Segoe UI 12pt menu/UI font, and SimSun CJK fallback for Courier New to match Notepad++
+27. feat: add built-in deep black Dark Mode theme toggle (View -> Dark Mode) covering UI, editor, tabs, and Compare diff colors
 
 -----------------------------------------------------------------
 git add src/dialogs/MainWindow.cpp

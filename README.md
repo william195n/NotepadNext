@@ -36,7 +36,8 @@ This fork includes the following improvements over the original:
 - **Session Restoration**: Enabled session restoration and snapshots by default
 - **Wider Scrollbars**: Increased scrollbar width/height from 12px to 18px for better usability
 - **Notepad++ Default Font**: Set default editor font to `Courier New` size `12` (matching user's Notepad++ config)
-- **Windows GDI Font Rendering**: Enabled legacy Windows GDI + ClearType font engine (`windows:fontengine=gdi`) with `Segoe UI 12pt` UI / `13pt` menu font and `SimSun` CJK fallback for `Courier New` to match Notepad++ rendering
+- **Windows GDI Font Rendering**: Enabled legacy Windows GDI + ClearType font engine (`windows:fontengine=gdi`) with `windowsvista` style for `Segoe UI 12pt` menu/UI font and `SimSun` CJK fallback for `Courier New` to match Notepad++ rendering
+- **Dark Mode Theme**: Added `View -> Dark Mode` toggle with persistent deep black UI palette/stylesheet, dark editor colors, and dark-adapted Compare diff highlights
 - **New Tab Button**: Added '+' button at the end of tab bar for quick new file creation (equivalent to Ctrl+N)
 - **Tab Bar Horizontal Scrolling**: Fixed `<` and `>` buttons to scroll the tab bar horizontally when tabs overflow in windowed mode (v0.20.1)
 - **Find/Replace Dialog Sizing**: Prevented long search/replace history from stretching the Find/Replace dialog past screen bounds and clamped oversized saved geometry (v0.20.1)

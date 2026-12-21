@@ -16,6 +16,7 @@
  */
 
 #include "CompareManager.h"
+#include "ApplicationSettings.h"
 #include "ScintillaNext.h"
 
 #include <QHash>
@@ -32,9 +33,13 @@ constexpr int MARK_COMPARE_DELETED = 17;
 constexpr int MARK_COMPARE_MODIFIED = 18;
 
 // Scintilla colors use 0xBBGGRR format
-constexpr sptr_t COLOR_ADDED_BG = 0xB8F0B8;    // soft green
-constexpr sptr_t COLOR_DELETED_BG = 0xC8C8FF;  // soft red
-constexpr sptr_t COLOR_MODIFIED_BG = 0xB0ECFF; // soft yellow
+constexpr sptr_t COLOR_ADDED_BG_LIGHT = 0xB8F0B8;    // soft green
+constexpr sptr_t COLOR_DELETED_BG_LIGHT = 0xC8C8FF;  // soft red
+constexpr sptr_t COLOR_MODIFIED_BG_LIGHT = 0xB0ECFF; // soft yellow
+
+constexpr sptr_t COLOR_ADDED_BG_DARK = 0x32462F;     // One Dark muted green
+constexpr sptr_t COLOR_DELETED_BG_DARK = 0x322D54;   // One Dark muted red
+constexpr sptr_t COLOR_MODIFIED_BG_DARK = 0x284556;  // One Dark muted amber
 
 QStringList extractLines(ScintillaNext *editor)
 {
@@ -150,18 +155,20 @@ void CompareManager::clearCompare()
 
 void CompareManager::setupEditorVisuals(ScintillaNext *editor)
 {
+    const bool dark = ApplicationSettings().darkMode();
+
     editor->setMarginTypeN(COMPARE_MARGIN, static_cast<sptr_t>(Scintilla::MarginType::Text));
     editor->setMarginWidthN(COMPARE_MARGIN, COMPARE_MARGIN_WIDTH);
     editor->setMarginMaskN(COMPARE_MARGIN, 0);
 
     editor->markerDefine(MARK_COMPARE_ADDED, static_cast<sptr_t>(Scintilla::MarkerSymbol::Background));
-    editor->markerSetBack(MARK_COMPARE_ADDED, COLOR_ADDED_BG);
+    editor->markerSetBack(MARK_COMPARE_ADDED, dark ? COLOR_ADDED_BG_DARK : COLOR_ADDED_BG_LIGHT);
 
     editor->markerDefine(MARK_COMPARE_DELETED, static_cast<sptr_t>(Scintilla::MarkerSymbol::Background));
-    editor->markerSetBack(MARK_COMPARE_DELETED, COLOR_DELETED_BG);
+    editor->markerSetBack(MARK_COMPARE_DELETED, dark ? COLOR_DELETED_BG_DARK : COLOR_DELETED_BG_LIGHT);
 
     editor->markerDefine(MARK_COMPARE_MODIFIED, static_cast<sptr_t>(Scintilla::MarkerSymbol::Background));
-    editor->markerSetBack(MARK_COMPARE_MODIFIED, COLOR_MODIFIED_BG);
+    editor->markerSetBack(MARK_COMPARE_MODIFIED, dark ? COLOR_MODIFIED_BG_DARK : COLOR_MODIFIED_BG_LIGHT);
 
     editor->annotationSetVisible(static_cast<sptr_t>(Scintilla::AnnotationVisible::Standard));
 }

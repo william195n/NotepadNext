@@ -114,6 +114,12 @@ EditorManager::EditorManager(ApplicationSettings *settings, QObject *parent)
         }
     });
 
+    connect(settings, &ApplicationSettings::darkModeChanged, this, [=](bool dark){
+        for (auto &editor : getEditors()) {
+            applyTheme(editor, dark, false);
+        }
+    });
+
     connect(settings, &ApplicationSettings::urlHighlightingChanged, this, [=](bool b){
         for (auto &editor : getEditors()) {
             auto decorator = editor->QObject::property("urlFinderDecorator").value<URLFinder*>();
@@ -279,24 +285,7 @@ void EditorManager::setupEditor(ScintillaNext *editor)
     editor->setCharsDefault();
     editor->setWordChars(editor->wordChars() + settings->additionalWordChars().toLatin1());
 
-    editor->styleSetFore(STYLE_DEFAULT, 0x000000);
-    editor->styleSetBack(STYLE_DEFAULT, 0xFFFFFF);
-    editor->styleSetSize(STYLE_DEFAULT, settings->fontSize());
-    editor->styleSetFont(STYLE_DEFAULT, settings->fontName().toUtf8().data());
-    editor->styleClearAll();
-
-    editor->styleSetFore(STYLE_LINENUMBER, 0x808080);
-    editor->styleSetBack(STYLE_LINENUMBER, 0xE4E4E4);
-    editor->styleSetBold(STYLE_LINENUMBER, false);
-
-    editor->styleSetFore(STYLE_BRACELIGHT, 0x0000FF);
-    editor->styleSetBack(STYLE_BRACELIGHT, 0xFFFFFF);
-
-    editor->styleSetFore(STYLE_BRACEBAD, 0x000080);
-    editor->styleSetBack(STYLE_BRACEBAD, 0xFFFFFF);
-
-    editor->styleSetFore(STYLE_INDENTGUIDE, 0xC0C0C0);
-    editor->styleSetBack(STYLE_INDENTGUIDE, 0xFFFFFF);
+    applyTheme(editor, settings->darkMode(), true);
 
     // STYLE_CONTROLCHAR
     // STYLE_CALLTIP
@@ -359,6 +348,55 @@ void EditorManager::setupEditor(ScintillaNext *editor)
     bm->setEnabled(true);
 
     new HTMLAutoCompleteDecorator(editor);
+}
+
+void EditorManager::applyTheme(ScintillaNext *editor, bool dark, bool isInitialSetup)
+{
+    // Deep black background (#141416) with bright crisp text (#EAEAEA) in 0xBBGGRR format
+    const sptr_t fg = dark ? 0xEAEAEA : 0x000000;
+    const sptr_t bg = dark ? 0x161414 : 0xFFFFFF;
+    const sptr_t oldBg = dark ? 0xFFFFFF : 0x161414;
+
+    editor->styleSetFore(STYLE_DEFAULT, fg);
+    editor->styleSetBack(STYLE_DEFAULT, bg);
+
+    if (isInitialSetup) {
+        editor->styleSetSize(STYLE_DEFAULT, settings->fontSize());
+        editor->styleSetFont(STYLE_DEFAULT, settings->fontName().toUtf8().data());
+        editor->styleClearAll();
+    } else {
+        for (int i = 0; i <= STYLE_MAX; ++i) {
+            if (editor->styleBack(i) == oldBg || i == 0 || i == STYLE_DEFAULT) {
+                editor->styleSetBack(i, bg);
+            }
+            if (editor->styleFore(i) == (dark ? 0x000000 : 0xEAEAEA)) {
+                editor->styleSetFore(i, fg);
+            }
+        }
+    }
+
+    editor->setElementColour(SC_ELEMENT_CARET, dark ? 0xFFFFFFFF : 0xFF000000);
+    editor->setElementColour(SC_ELEMENT_CARET_LINE_BACK, dark ? 0xFF24201E : 0xFFFFE8E8);
+    editor->setElementColour(SC_ELEMENT_SELECTION_BACK, dark ? 0xFF784F26 : 0xFFC0C0C0);
+    editor->setElementColour(SC_ELEMENT_SELECTION_INACTIVE_BACK, dark ? 0xFF3E3834 : 0xFFE0E0E0);
+    editor->setElementColour(SC_ELEMENT_WHITE_SPACE, dark ? 0xFF505050 : 0xFFD0D0D0);
+    editor->setElementColour(SC_ELEMENT_FOLD_LINE, dark ? 0xFF505050 : 0xFFA0A0A0);
+
+    editor->setFoldMarginColour(true, dark ? 0x0F0D0D : 0xFFFFFF);
+    editor->setFoldMarginHiColour(true, dark ? 0x1C1A19 : 0xE9E9E9);
+
+    editor->styleSetFore(STYLE_LINENUMBER, dark ? 0x858585 : 0x808080);
+    editor->styleSetBack(STYLE_LINENUMBER, dark ? 0x0F0D0D : 0xE4E4E4);
+    editor->styleSetBold(STYLE_LINENUMBER, false);
+
+    editor->styleSetFore(STYLE_BRACELIGHT, dark ? 0xFFA64D : 0x0000FF);
+    editor->styleSetBack(STYLE_BRACELIGHT, bg);
+
+    editor->styleSetFore(STYLE_BRACEBAD, dark ? 0x6666FF : 0x000080);
+    editor->styleSetBack(STYLE_BRACEBAD, bg);
+
+    editor->styleSetFore(STYLE_INDENTGUIDE, dark ? 0x333333 : 0xC0C0C0);
+    editor->styleSetBack(STYLE_INDENTGUIDE, bg);
 }
 
 void EditorManager::purgeOldEditorPointers()

@@ -328,6 +328,16 @@ MainWindow::MainWindow(NotepadNextApplication *app) :
     srDock->toggleViewAction()->setShortcut(Qt::Key_F7);
     ui->menuView->addAction(srDock->toggleViewAction());
 
+    ui->menuView->addSeparator();
+    QAction *actionDarkMode = ui->menuView->addAction(tr("Dark &Mode"));
+    actionDarkMode->setCheckable(true);
+    actionDarkMode->setChecked(app->getSettings()->darkMode());
+    connect(actionDarkMode, &QAction::toggled, app->getSettings(), &ApplicationSettings::setDarkMode);
+    connect(app->getSettings(), &ApplicationSettings::darkModeChanged, this, [=](bool dark) {
+        actionDarkMode->setChecked(dark);
+        applyStyleSheet();
+    });
+
     connect(srDock, &SearchResultsDock::searchResultActivated, this, [=](ScintillaNext *editor, int lineNumber, int startPositionFromBeginning, int endPositionFromBeginning) {
         dockedEditor->switchToEditor(editor);
 
@@ -1813,8 +1823,35 @@ void MainWindow::applyStyleSheet()
 {
     qInfo(Q_FUNC_INFO);
 
+    const bool dark = app->getSettings()->darkMode();
+
+    if (dark) {
+        QApplication::setStyle(QStringLiteral("fusion"));
+
+        QPalette darkPalette;
+        darkPalette.setColor(QPalette::Window, QColor(0x0D, 0x0D, 0x0F));
+        darkPalette.setColor(QPalette::WindowText, QColor(0xE2, 0xE2, 0xE2));
+        darkPalette.setColor(QPalette::Base, QColor(0x14, 0x14, 0x16));
+        darkPalette.setColor(QPalette::AlternateBase, QColor(0x18, 0x18, 0x1B));
+        darkPalette.setColor(QPalette::ToolTipBase, QColor(0x14, 0x14, 0x16));
+        darkPalette.setColor(QPalette::ToolTipText, QColor(0xEA, 0xEA, 0xEA));
+        darkPalette.setColor(QPalette::Text, QColor(0xEA, 0xEA, 0xEA));
+        darkPalette.setColor(QPalette::Button, QColor(0x1C, 0x1C, 0x20));
+        darkPalette.setColor(QPalette::ButtonText, QColor(0xE2, 0xE2, 0xE2));
+        darkPalette.setColor(QPalette::BrightText, Qt::white);
+        darkPalette.setColor(QPalette::Link, QColor(0x4D, 0xA6, 0xFF));
+        darkPalette.setColor(QPalette::Highlight, QColor(0x26, 0x4F, 0x78));
+        darkPalette.setColor(QPalette::HighlightedText, Qt::white);
+        QApplication::setPalette(darkPalette);
+    } else {
+#ifdef Q_OS_WIN
+        QApplication::setStyle(QStringLiteral("windowsvista"));
+#endif
+        QApplication::setPalette(QApplication::style()->standardPalette());
+    }
+
     QString sheet;
-    QFile f(":/stylesheets/npp.css");
+    QFile f(dark ? QStringLiteral(":/stylesheets/npp_dark.css") : QStringLiteral(":/stylesheets/npp.css"));
     qInfo() << "Loading stylesheet:" << f.fileName();
 
     f.open(QFile::ReadOnly);
@@ -1834,6 +1871,17 @@ void MainWindow::applyStyleSheet()
     }
 
     setStyleSheet(sheet);
+
+#ifdef Q_OS_WIN
+    QFont menuFont(QStringLiteral("Segoe UI"), 12);
+    ui->menuBar->setFont(menuFont);
+    for (QAction *act : ui->menuBar->actions()) {
+        act->setFont(menuFont);
+        if (act->menu()) {
+            act->menu()->setFont(menuFont);
+        }
+    }
+#endif
 }
 
 void MainWindow::setLanguage(ScintillaNext *editor, const QString &languageName)

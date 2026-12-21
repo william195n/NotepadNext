@@ -291,6 +291,10 @@ void NotepadNextApplication::setEditorLanguage(ScintillaNext *editor, const QStr
     getLuaState()->execute(QString("skip_tabwidth = %1").arg(editor->QObject::property("nn_skip_tabwidth").isValid() ? "true" : "false").toLatin1().constData());
 
     getLuaState()->execute(QString("SetLanguage(languageName)").toLatin1().constData());
+
+    if (settings->darkMode()) {
+        editorManager->applyTheme(editor, true, false);
+    }
 }
 
 QString NotepadNextApplication::detectLanguage(ScintillaNext *editor) const

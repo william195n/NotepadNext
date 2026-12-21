@@ -41,6 +41,7 @@ public:
     ScintillaNext *getEditorByFilePath(const QString &filePath);
 
     void manageEditor(ScintillaNext *editor);
+    void applyTheme(ScintillaNext *editor, bool dark, bool isInitialSetup);
 
 signals:
     void editorCreated(ScintillaNext *editor);
