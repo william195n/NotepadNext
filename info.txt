@@ -27,7 +27,7 @@ add features:
 23. ci: include app version (vX.Y.Z) in GitHub Actions build artifact names (v0.20.2)
 24. style: increase scrollbar width/height from 12px to 18px for better usability
 25. style: set default editor font to Courier New 12 (matching user's Notepad++)
-26. style: enable Windows GDI + ClearType font engine (windows:fontengine=gdi) and Segoe UI 10pt UI font to match Notepad++
+26. style: enable Windows GDI + ClearType font engine (windows:fontengine=gdi), Segoe UI 11pt UI font, and SimSun CJK fallback for Courier New to match Notepad++
 
 -----------------------------------------------------------------
 git add src/dialogs/MainWindow.cpp

@@ -53,8 +53,10 @@ int main(int argc, char *argv[])
     NotepadNextApplication app(argc, argv);
 
 #ifdef Q_OS_WIN
-    QFont uiFont(QStringLiteral("Segoe UI"), 10);
+    QFont uiFont(QStringLiteral("Segoe UI"), 11);
     app.setFont(uiFont);
+    // Match Notepad++ GDI CJK fallback (SimSun) when using Courier New
+    QFont::insertSubstitution(QStringLiteral("Courier New"), QStringLiteral("SimSun"));
 #endif
 
     // Log some debug info
