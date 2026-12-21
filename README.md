@@ -44,10 +44,12 @@ This fork includes the following improvements over the original:
 - **Large File Warning**: Added protection with configurable threshold (default: 100MB)
 - **Session Bookmark Validation**: Type validation prevents crashes from corrupted session data
 - **UTF-16 Support**: Automatic conversion to UTF-8 for both UTF-16 LE and BE files
+- **UTF-8 Auto-Detection**: Auto-detect UTF-8 without BOM encoding to prevent CJK character garbling (fixes GBK mis-decoding)
 
 ### Developer Tools
 - **Unified Error Handler**: Consistent error reporting with structured logging and user-friendly messages
 - **Translation Debug Logging**: Comprehensive debug logging to diagnose Qt locale issues
+- **Versioned Build Artifacts**: GitHub Actions CI artifact names include the app version (`vX.Y.Z`) (v0.20.2)
 
 # Installation
 
