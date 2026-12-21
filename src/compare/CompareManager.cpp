@@ -141,8 +141,6 @@ void CompareManager::clearCompare()
     rightEditor = nullptr;
     diffHunks.clear();
     currentHunkIndex = -1;
-    leftTopPlaceholders = 0;
-    rightTopPlaceholders = 0;
     isSyncing = false;
 
     if (wasActive) {
@@ -177,14 +175,11 @@ void CompareManager::cleanupEditorVisuals(ScintillaNext *editor)
     editor->setMarginWidthN(COMPARE_MARGIN, 0);
     editor->annotationClearAll();
     editor->annotationSetVisible(static_cast<sptr_t>(Scintilla::AnnotationVisible::Hidden));
-    editor->setTopViewportMargin(0);
 }
 
 void CompareManager::applyDiffVisuals(const DiffResult &result)
 {
     diffHunks.clear();
-    leftTopPlaceholders = 0;
-    rightTopPlaceholders = 0;
     QHash<int, int> leftPlaceholders;
     QHash<int, int> rightPlaceholders;
 
@@ -202,12 +197,8 @@ void CompareManager::applyDiffVisuals(const DiffResult &result)
                 rightEditor->markerAdd(line, MARK_COMPARE_ADDED);
                 rightEditor->marginSetText(line, "+");
             }
-            if (h.rightCount > 0) {
-                if (h.leftStart == 0) {
-                    leftTopPlaceholders += h.rightCount;
-                } else {
-                    leftPlaceholders[h.leftStart - 1] += h.rightCount;
-                }
+            if (h.rightCount > 0 && h.leftStart > 0) {
+                leftPlaceholders[h.leftStart - 1] += h.rightCount;
             }
             break;
 
@@ -217,12 +208,8 @@ void CompareManager::applyDiffVisuals(const DiffResult &result)
                 leftEditor->markerAdd(line, MARK_COMPARE_DELETED);
                 leftEditor->marginSetText(line, "-");
             }
-            if (h.leftCount > 0) {
-                if (h.rightStart == 0) {
-                    rightTopPlaceholders += h.leftCount;
-                } else {
-                    rightPlaceholders[h.rightStart - 1] += h.leftCount;
-                }
+            if (h.leftCount > 0 && h.rightStart > 0) {
+                rightPlaceholders[h.rightStart - 1] += h.leftCount;
             }
             break;
 
@@ -244,40 +231,16 @@ void CompareManager::applyDiffVisuals(const DiffResult &result)
 
     applyPlaceholderAnnotations(leftEditor, leftPlaceholders);
     applyPlaceholderAnnotations(rightEditor, rightPlaceholders);
-    updateTopMargins();
-}
-
-void CompareManager::updateTopMargins()
-{
-    if (!leftEditor || !rightEditor) {
-        return;
-    }
-
-    const int leftLineHeight = qMax(1, static_cast<int>(leftEditor->textHeight(0)));
-    const int rightLineHeight = qMax(1, static_cast<int>(rightEditor->textHeight(0)));
-
-    const int leftScroll = leftEditor->verticalScrollBar()->value();
-    const int rightScroll = rightEditor->verticalScrollBar()->value();
-
-    // Virtual scroll position accounts for top placeholder lines before line 0
-    const int leftVisibleTopLines = (leftScroll == 0) ? qMax(0, leftTopPlaceholders - rightScroll) : 0;
-    const int rightVisibleTopLines = (rightScroll == 0) ? qMax(0, rightTopPlaceholders - leftScroll) : 0;
-
-    leftEditor->setTopViewportMargin(leftVisibleTopLines * leftLineHeight);
-    rightEditor->setTopViewportMargin(rightVisibleTopLines * rightLineHeight);
 }
 
 void CompareManager::connectSyncSignals()
 {
-    auto syncVertical = [this](ScintillaNext *source, ScintillaNext *target, int sourceTop, int targetTop) {
+    auto syncVertical = [this](ScintillaNext *source, ScintillaNext *target) {
         if (isSyncing || !source || !target) {
             return;
         }
         isSyncing = true;
-        const int virtualLine = source->verticalScrollBar()->value() + sourceTop;
-        const int targetScroll = qMax(0, virtualLine - targetTop);
-        target->verticalScrollBar()->setValue(targetScroll);
-        updateTopMargins();
+        target->verticalScrollBar()->setValue(source->verticalScrollBar()->value());
         isSyncing = false;
     };
 
@@ -291,10 +254,10 @@ void CompareManager::connectSyncSignals()
     };
 
     syncConnections.append(connect(leftEditor->verticalScrollBar(), &QScrollBar::valueChanged, this, [=]() {
-        syncVertical(leftEditor, rightEditor, leftTopPlaceholders, rightTopPlaceholders);
+        syncVertical(leftEditor, rightEditor);
     }));
     syncConnections.append(connect(rightEditor->verticalScrollBar(), &QScrollBar::valueChanged, this, [=]() {
-        syncVertical(rightEditor, leftEditor, rightTopPlaceholders, leftTopPlaceholders);
+        syncVertical(rightEditor, leftEditor);
     }));
 
     syncConnections.append(connect(leftEditor->horizontalScrollBar(), &QScrollBar::valueChanged, this, [=]() {
@@ -382,7 +345,6 @@ void CompareManager::jumpToHunk(int index)
     rightEditor->gotoLine(rightLine);
     leftEditor->setFirstVisibleLine(qMax(0, leftLine - 3));
     rightEditor->setFirstVisibleLine(qMax(0, rightLine - 3));
-    updateTopMargins();
     isSyncing = false;
 }
 

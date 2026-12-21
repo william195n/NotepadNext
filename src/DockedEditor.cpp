@@ -176,22 +176,30 @@ bool DockedEditor::ensureSplitForCompare(ScintillaNext *&leftEditor, ScintillaNe
             return false;
         }
 
-        const int otherIdx = (currentIdx + 1 < area->dockWidgetsCount()) ? (currentIdx + 1) : (currentIdx - 1);
-        ads::CDockWidget *currentDock = area->dockWidget(currentIdx);
-        ads::CDockWidget *otherDock = area->dockWidget(otherIdx);
-        if (!currentDock || !otherDock || currentDock == otherDock) {
+        // Match Notepad++ Compare: compare with the tab to the left when available
+        ads::CDockWidget *leftDock = Q_NULLPTR;
+        ads::CDockWidget *rightDock = Q_NULLPTR;
+        if (currentIdx > 0) {
+            leftDock = area->dockWidget(currentIdx - 1);
+            rightDock = area->dockWidget(currentIdx);
+        } else {
+            leftDock = area->dockWidget(0);
+            rightDock = area->dockWidget(1);
+        }
+
+        if (!leftDock || !rightDock || leftDock == rightDock) {
             return false;
         }
 
         autoSplitSourceArea = area;
-        autoSplitDockWidget = otherDock;
+        autoSplitDockWidget = rightDock;
 
-        dockManager->addDockWidget(ads::RightDockWidgetArea, otherDock, area);
-        currentDock->raise();
-        otherDock->raise();
+        dockManager->addDockWidget(ads::RightDockWidgetArea, rightDock, area);
+        leftDock->raise();
+        rightDock->raise();
 
-        leftEditor = qobject_cast<ScintillaNext *>(currentDock->widget());
-        rightEditor = qobject_cast<ScintillaNext *>(otherDock->widget());
+        leftEditor = qobject_cast<ScintillaNext *>(leftDock->widget());
+        rightEditor = qobject_cast<ScintillaNext *>(rightDock->widget());
         return leftEditor && rightEditor && leftEditor != rightEditor;
     }
 

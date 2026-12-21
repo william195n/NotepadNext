@@ -50,7 +50,6 @@ private:
     void setupEditorVisuals(ScintillaNext *editor);
     void cleanupEditorVisuals(ScintillaNext *editor);
     void applyDiffVisuals(const DiffResult &result);
-    void updateTopMargins();
     void connectSyncSignals();
     void jumpToHunk(int index);
 
@@ -58,8 +57,6 @@ private:
     ScintillaNext *rightEditor = nullptr;
     QVector<DiffHunk> diffHunks;
     int currentHunkIndex = -1;
-    int leftTopPlaceholders = 0;
-    int rightTopPlaceholders = 0;
     bool isSyncing = false;
     QVector<QMetaObject::Connection> syncConnections;
 };

@@ -94,8 +94,6 @@ public:
 
     void detachFileInfo(const QString &newName);
 
-    void setTopViewportMargin(int top) { setViewportMargins(0, top, 0, 0); }
-
     enum FileStateChange {
         NoChange,
         Modified,
