@@ -22,6 +22,7 @@
 #include <QSysInfo>
 #include <QApplication>
 #include <QDataStream>
+#include <QFont>
 
 #include "NotepadNextApplication.h"
 
